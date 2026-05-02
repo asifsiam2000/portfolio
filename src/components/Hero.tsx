@@ -1,61 +1,135 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useEffect, useRef } from "react";
+import { motion, useScroll, useTransform, Variants } from "framer-motion";
 import Image from "next/image";
+import gsap from "gsap";
 
 export default function Hero() {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const { scrollY } = useScroll();
+  
+  // Parallax effects
+  const y1 = useTransform(scrollY, [0, 500], [0, 200]);
+  const y2 = useTransform(scrollY, [0, 500], [0, -150]);
+  const opacity = useTransform(scrollY, [0, 300], [1, 0]);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      // Any specific GSAP hero animations can go here
+    }, containerRef);
+    return () => ctx.revert();
+  }, []);
+
+  const containerVariants: Variants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.15,
+        delayChildren: 0.3,
+      },
+    },
+  };
+
+  const itemVariants: Variants = {
+    hidden: { opacity: 0, y: 30 },
+    visible: { 
+      opacity: 1, 
+      y: 0,
+      transition: { duration: 0.8, ease: "easeOut" }
+    },
+  };
+
   return (
-    <section className="px-6 flex flex-col items-center text-center mb-section-gap relative pt-12">
-      {/* Decorative Glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-primary-container/20 blur-[80px] rounded-full -z-10"></div>
+    <section 
+      ref={containerRef}
+      className="px-6 flex flex-col items-center text-center mb-section-gap relative pt-12 min-h-[80vh] justify-center"
+    >
+      {/* Decorative Glow with Parallax */}
+      <motion.div 
+        style={{ y: y1 }}
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-primary-container/10 blur-[120px] rounded-full -z-10"
+      />
       
       <motion.div 
-        initial={{ opacity: 0, scale: 0.8 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.5 }}
+        initial={{ opacity: 0, scale: 0.5, rotate: -10 }}
+        animate={{ opacity: 1, scale: 1, rotate: 0 }}
+        transition={{ 
+          type: "spring",
+          damping: 15,
+          stiffness: 100,
+          duration: 1 
+        }}
+        style={{ y: y2 }}
         className="relative mb-stack-lg"
       >
-        <div className="absolute inset-0 bg-primary-container rounded-full blur-2xl opacity-30 animate-pulse"></div>
-        <Image
-          src="https://lh3.googleusercontent.com/aida/ADBb0ui6y4MyhwHT-JeUy1e3Zui_YStRSsGdytTeH2XC8sKEYWB47SjaINm0dmhpLwZSxAmjz6QB_gUeHCf3XkSTiiQzyQI0Of6J9ByfZ_rvPG22qMqyFSE-1lmBsg3WvmrkG91BpqxqFnrMYuDEMFn9PQJloDZoJdQOoe3JR1WQp8RGIn-jPpmofQeIk6HCegZfIJxfq88PdeTTVn7Dw2eWNy25VijKt2uUTNt1vuIvU-ZVqLxt-X2z2zqvJOAi3C1_8-Ucj8K0X8Hrqw"
-          alt="Jensen Omega Profile"
-          width={192}
-          height={192}
-          className="w-48 h-48 object-cover rounded-full border-2 border-primary-container/50 relative z-10"
-          priority
-        />
+        <div className="absolute inset-0 bg-primary-container rounded-full blur-3xl opacity-20 animate-pulse"></div>
+        <div className="relative group cursor-pointer">
+            <motion.div 
+                whileHover={{ scale: 1.05 }}
+                className="relative z-10"
+            >
+                <Image
+                src="/profile.png"
+                alt="Siam Profile"
+                width={256}
+                height={256}
+                className="w-56 h-56 object-cover rounded-full border-2 border-primary-container/30 relative z-10 grayscale hover:grayscale-0 transition-all duration-500"
+                priority
+                />
+            </motion.div>
+            <div className="absolute -inset-2 bg-gradient-to-r from-primary-container to-orange-500 rounded-full blur opacity-0 group-hover:opacity-30 transition-opacity duration-500"></div>
+        </div>
       </motion.div>
 
-      <motion.h1 
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.2 }}
-        className="font-h1 text-[42px] leading-tight mb-stack-sm text-white"
+      <motion.div
+        variants={containerVariants}
+        initial="hidden"
+        animate="visible"
+        style={{ opacity }}
       >
-        Hello, I'm <span className="text-primary-container">Jensen</span>
-      </motion.h1>
+        <motion.h1 
+          variants={itemVariants}
+          className="font-h1 text-[56px] md:text-[84px] leading-none mb-stack-sm text-white font-black"
+        >
+          Hello, I'm <span className="text-primary-container relative">
+            Siam
+            <motion.span 
+                initial={{ width: 0 }}
+                animate={{ width: "100%" }}
+                transition={{ delay: 1, duration: 0.8 }}
+                className="absolute bottom-2 left-0 h-[4px] bg-primary-container/30 -z-10"
+            />
+          </span>
+        </motion.h1>
 
-      <motion.p 
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.3 }}
-        className="font-h3 text-xl text-secondary mb-stack-lg tracking-tight uppercase"
-      >
-        Software Developer
-      </motion.p>
+        <motion.p 
+          variants={itemVariants}
+          className="font-h3 text-xl md:text-2xl text-secondary mb-stack-lg tracking-[0.2em] uppercase font-light"
+        >
+          Software Developer
+        </motion.p>
 
-      <motion.div 
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.4 }}
-        className="flex flex-col gap-4 w-full max-w-xs"
-      >
-        <button className="bg-primary-container text-on-primary-fixed py-4 px-8 rounded-xl font-bold uppercase tracking-widest text-sm hover:scale-105 active:scale-95 transition-all shadow-lg shadow-primary-container/20">
-          Got a project?
-        </button>
-        <button className="border border-primary-container text-primary-container py-4 px-8 rounded-xl font-bold uppercase tracking-widest text-sm hover:bg-primary-container/5 transition-all">
-          My resume
-        </button>
+        <motion.div 
+          variants={itemVariants}
+          className="flex flex-col sm:flex-row gap-4 w-full max-w-md mx-auto"
+        >
+          <motion.button 
+            whileHover={{ scale: 1.05, boxShadow: "0 0 20px rgba(255, 126, 95, 0.4)" }}
+            whileTap={{ scale: 0.95 }}
+            className="flex-1 bg-primary-container text-on-primary-fixed font-bold py-4 rounded-xl font-bold uppercase tracking-widest text-sm transition-all"
+          >
+            Got a project?
+          </motion.button>
+          <motion.button 
+            whileHover={{ scale: 1.05, backgroundColor: "rgba(255, 126, 95, 0.1)" }}
+            whileTap={{ scale: 0.95 }}
+            className="flex-1 border border-primary-container text-primary-container py-4 rounded-xl font-bold uppercase tracking-widest text-sm transition-all"
+          >
+            My resume
+          </motion.button>
+        </motion.div>
       </motion.div>
     </section>
   );

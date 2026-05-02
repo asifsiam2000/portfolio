@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Manrope, Space_Grotesk } from "next/font/google";
 import "./globals.css";
+import Providers from "@/components/Providers";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -18,8 +19,8 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "Jensen Omega | Software Developer",
-  description: "Professional portfolio of Jensen Omega, a highly disciplined software engineer specializing in high-performance web applications.",
+  title: "Siam | Software Developer",
+  description: "Professional portfolio of Siam, a highly disciplined software engineer specializing in high-performance web applications.",
 };
 
 export default function RootLayout({
@@ -38,7 +39,9 @@ export default function RootLayout({
       <body
         className={`${inter.variable} ${manrope.variable} ${spaceGrotesk.variable} antialiased bg-background text-on-background font-body-md selection:bg-primary-container selection:text-on-primary-container overflow-x-hidden`}
       >
-        {children}
+        <Providers>
+          {children}
+        </Providers>
       </body>
     </html>
   );
